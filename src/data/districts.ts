@@ -1,0 +1,137 @@
+import { DistrictDroughtData } from '../types/mar';
+
+/**
+ * Data 11 Kecamatan Rawan Kekeringan di Kabupaten Pati, Jawa Tengah.
+ * Sumber acuan: Data BPBD Kabupaten Pati per 6 November 2026 (Total = 85 Desa terdampak).
+ * Distribusi: Jaken (12) + Pucakwangi (11) + Jakenan (10) + Winong (9) + Tambakromo (9)
+ *           + Kayen (8) + Sukolilo (8) + Gabus (6) + Batangan (5) + Juwana (4) + Wedarijaksa (3) = 85 Desa.
+ * Seluruh titik pusat (center) terverifikasi berada di daratan masing-masing kecamatan Kabupaten Pati.
+ */
+export const DROUGHT_DISTRICTS: DistrictDroughtData[] = [
+  {
+    id: 'kec-jaken',
+    name: 'Jaken',
+    catZone: 'CAT Pati-Rembang',
+    affectedVillages: 12,
+    totalVillages: 21,
+    affectedPopulationEst: 18400,
+    bpbdDropLiters: 1420000,
+    severityLevel: 'Sangat Tinggi',
+    center: [-6.792, 111.218],
+  },
+  {
+    id: 'kec-pucakwangi',
+    name: 'Pucakwangi',
+    catZone: 'CAT Pati-Rembang',
+    affectedVillages: 11,
+    totalVillages: 20,
+    affectedPopulationEst: 16850,
+    bpbdDropLiters: 1310000,
+    severityLevel: 'Sangat Tinggi',
+    center: [-6.848, 111.176],
+  },
+  {
+    id: 'kec-jakenan',
+    name: 'Jakenan',
+    catZone: 'CAT Pati-Rembang',
+    affectedVillages: 10,
+    totalVillages: 23,
+    affectedPopulationEst: 14900,
+    bpbdDropLiters: 1150000,
+    severityLevel: 'Sangat Tinggi',
+    center: [-6.768, 111.148],
+  },
+  {
+    id: 'kec-winong',
+    name: 'Winong',
+    catZone: 'CAT Pati-Rembang',
+    affectedVillages: 9,
+    totalVillages: 30,
+    affectedPopulationEst: 13600,
+    bpbdDropLiters: 980000,
+    severityLevel: 'Tinggi',
+    center: [-6.836, 111.112],
+  },
+  {
+    id: 'kec-tambakromo',
+    name: 'Tambakromo',
+    catZone: 'CAT Kudus',
+    affectedVillages: 9,
+    totalVillages: 18,
+    affectedPopulationEst: 13150,
+    bpbdDropLiters: 960000,
+    severityLevel: 'Tinggi',
+    center: [-6.882, 111.050],
+  },
+  {
+    id: 'kec-kayen',
+    name: 'Kayen',
+    catZone: 'CAT Kudus',
+    affectedVillages: 8,
+    totalVillages: 17,
+    affectedPopulationEst: 12400,
+    bpbdDropLiters: 870000,
+    severityLevel: 'Tinggi',
+    center: [-6.890, 110.990],
+  },
+  {
+    id: 'kec-sukolilo',
+    name: 'Sukolilo',
+    catZone: 'CAT Kudus',
+    affectedVillages: 8,
+    totalVillages: 16,
+    affectedPopulationEst: 11900,
+    bpbdDropLiters: 840000,
+    severityLevel: 'Tinggi',
+    center: [-6.922, 110.916],
+  },
+  {
+    id: 'kec-gabus',
+    name: 'Gabus',
+    catZone: 'CAT Kudus',
+    affectedVillages: 6,
+    totalVillages: 24,
+    affectedPopulationEst: 8800,
+    bpbdDropLiters: 610000,
+    severityLevel: 'Sedang',
+    center: [-6.822, 111.046],
+  },
+  {
+    id: 'kec-batangan',
+    name: 'Batangan',
+    catZone: 'CAT Pati-Rembang',
+    affectedVillages: 5,
+    totalVillages: 18,
+    affectedPopulationEst: 7600,
+    bpbdDropLiters: 520000,
+    severityLevel: 'Sedang',
+    center: [-6.718, 111.208],
+  },
+  {
+    id: 'kec-juwana',
+    name: 'Juwana',
+    catZone: 'CAT Pati-Rembang',
+    affectedVillages: 4,
+    totalVillages: 29,
+    affectedPopulationEst: 6100,
+    bpbdDropLiters: 390000,
+    severityLevel: 'Sedang',
+    center: [-6.712, 111.150],
+  },
+  {
+    id: 'kec-wedarijaksa',
+    name: 'Wedarijaksa',
+    catZone: 'CAT Pati-Rembang',
+    affectedVillages: 3,
+    totalVillages: 18,
+    affectedPopulationEst: 4300,
+    bpbdDropLiters: 280000,
+    severityLevel: 'Sedang',
+    center: [-6.688, 111.094],
+  },
+];
+
+export const TOTAL_AFFECTED_VILLAGES = DROUGHT_DISTRICTS.reduce(
+  (acc, d) => acc + d.affectedVillages,
+  0
+);

@@ -1,0 +1,541 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * Tabular figures everywhere numbers must align: scores, coordinates, KPI values,
+   * table cells, chart ticks and map tooltips.
+   */
+  .font-mono,
+  table,
+  .num,
+  .leaflet-tooltip,
+  .leaflet-control-attribution,
+  .recharts-wrapper,
+  .recharts-tooltip-wrapper,
+  input[type='number'] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(6, 182, 212, 0.75);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* KPI / stat cards: gentle lift on hover */
+  .kpi-card {
+    transition:
+      transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.22s ease,
+      border-color 0.22s ease;
+    will-change: transform;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px -16px rgba(15, 23, 42, 0.28);
+  }
+
+  .dark .kpi-card:hover {
+    box-shadow:
+      0 18px 36px -18px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(34, 211, 238, 0.12);
+  }
+
+  /* Thin progress meters (score bars) */
+  .meter-track {
+    height: 6px;
+    width: 100%;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ------------------------------------------------------------------ */
+/* Leaflet overrides for command-center aesthetics                     */
+/* ------------------------------------------------------------------ */
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  background: #0b1120 !important;
+}
+
+html:not(.dark) .leaflet-container {
+  background: #e2e8f0 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid rgba(51, 65, 85, 0.7);
+  background: rgba(15, 23, 42, 0.96) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.65) !important;
+}
+
+html:not(.dark) .leaflet-popup-content-wrapper {
+  background: rgba(255, 255, 255, 0.98) !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.2) !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(15, 23, 42, 0.96) !important;
+}
+
+html:not(.dark) .leaflet-popup-tip {
+  background: #ffffff !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+}
+
+.leaflet-tooltip {
+  background: rgba(15, 23, 42, 0.94) !important;
+  border: 1px solid rgba(6, 182, 212, 0.45) !important;
+  color: #f8fafc !important;
+  border-radius: 10px !important;
+  padding: 7px 11px !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.55) !important;
+}
+
+.leaflet-tooltip-top:before {
+  border-top-color: rgba(15, 23, 42, 0.94) !important;
+}
+
+html:not(.dark) .leaflet-tooltip {
+  background: rgba(255, 255, 255, 0.98) !important;
+  color: #0f172a !important;
+  border: 1px solid #94a3b8 !important;
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.35) !important;
+}
+
+html:not(.dark) .leaflet-tooltip-top:before {
+  border-top-color: #94a3b8 !important;
+}
+
+/* Marker tooltip accent (structure type line) stays readable in light mode */
+html:not(.dark) .leaflet-tooltip .text-cyan-400 {
+  color: #0e7490 !important;
+}
+
+.leaflet-control-zoom {
+  border: none !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45) !important;
+}
+
+.leaflet-control-zoom a {
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 32px !important;
+  font-size: 18px !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(51, 65, 85, 0.8) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #1e293b !important;
+  color: #22d3ee !important;
+}
+
+html:not(.dark) .leaflet-control-zoom {
+  box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.35) !important;
+}
+
+html:not(.dark) .leaflet-control-zoom a {
+  background: rgba(255, 255, 255, 0.97) !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+html:not(.dark) .leaflet-control-zoom a:hover {
+  background: #ecfeff !important;
+  color: #0e7490 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(11, 17, 32, 0.72) !important;
+  color: #94a3b8 !important;
+  font-size: 10px !important;
+  border-top-left-radius: 6px;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.leaflet-control-attribution a {
+  color: #38bdf8 !important;
+}
+
+html:not(.dark) .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #475569 !important;
+}
+
+html:not(.dark) .leaflet-control-attribution a {
+  color: #0369a1 !important;
+}
+
+/* Right-side Leaflet controls glide left on md+ so the detail drawer never covers them */
+.leaflet-right {
+  transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.leaflet-bottom.leaflet-right .leaflet-control-zoom {
+  margin-right: 12px !important;
+  margin-bottom: 12px !important;
+}
+
+/* Touch-friendly 40x40px Leaflet zoom buttons on Mobile & Tablet */
+@media (max-width: 1023px) {
+  .leaflet-control-zoom a {
+    width: 40px !important;
+    height: 40px !important;
+    line-height: 38px !important;
+    font-size: 20px !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .mar-drawer-open .leaflet-right {
+    right: 400px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mar-drawer-open .leaflet-right {
+    right: 440px;
+  }
+}
+
+/* Custom MAR Marker pulse ring */
+@keyframes marRingPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.mar-marker-pulse {
+  animation: marRingPulse 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.mar-custom-div-icon > div > div {
+  transition: transform 0.15s ease;
+}
+
+.mar-custom-div-icon:hover > div > div {
+  transform: scale(1.12);
+}
+
+.mar-dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, rgba(34, 211, 238, 0.6) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+.recharts-scatter-symbol,
+.recharts-bar-rectangle {
+  cursor: pointer;
+}
+
+.recharts-default-legend {
+  font-weight: 600;
+}
+
+/* Clean Range Input Styling (enlarged thumb on touch / mobile / tablet) */
+input[type='range'].mar-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+input[type='range'].mar-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+}
+
+input[type='range'].mar-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  width: 18px;
+  border-radius: 9999px;
+  background: #06b6d4;
+  border: 2px solid #f8fafc;
+  margin-top: -6px;
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.45);
+  transition: transform 0.15s ease;
+}
+
+html:not(.dark) input[type='range'].mar-slider::-webkit-slider-thumb {
+  background: #0891b2;
+  border-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+}
+
+input[type='range'].mar-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type='range'].mar-slider::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #06b6d4;
+  border: 2px solid #f8fafc;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  input[type='range'].mar-slider {
+    min-height: 32px;
+  }
+
+  input[type='range'].mar-slider::-webkit-slider-runnable-track {
+    height: 8px;
+  }
+
+  input[type='range'].mar-slider::-webkit-slider-thumb {
+    height: 24px;
+    width: 24px;
+    margin-top: -8px;
+    border-width: 2.5px;
+  }
+
+  input[type='range'].mar-slider::-moz-range-thumb {
+    height: 22px;
+    width: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Print stylesheet: clean, high-contrast technical sheets             */
+/* ------------------------------------------------------------------ */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm 11mm 14mm;
+  }
+
+  /* Single-site technical summary prints in portrait */
+  @page site-sheet {
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-reset-layout {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .print-page-portrait {
+    page: site-sheet;
+  }
+
+  /* Monochrome normalisation inside printable documents */
+  .print-sheet {
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: #0f172a !important;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    color: #0f172a !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .print-sheet [class*='border'] {
+    border-color: #94a3b8 !important;
+  }
+
+  .print-sheet svg {
+    color: #0f172a !important;
+  }
+
+  .print-sheet .print-muted {
+    color: #475569 !important;
+  }
+
+  .print-sheet .print-ink {
+    border-color: #0f172a !important;
+  }
+
+  .print-sheet .print-fill {
+    background-color: #f1f5f9 !important;
+  }
+
+  .print-sheet .print-invert {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+  }
+
+  .print-sheet table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    font-size: 8.5pt !important;
+  }
+
+  .print-sheet thead {
+    display: table-header-group;
+  }
+
+  .print-sheet th,
+  .print-sheet td {
+    position: static !important;
+    border: 1px solid #94a3b8 !important;
+    padding: 4px 6px !important;
+    vertical-align: top;
+  }
+
+  .print-sheet thead th {
+    background-color: #e2e8f0 !important;
+    font-weight: 700 !important;
+    font-size: 7.5pt !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .print-sheet tr,
+  .print-sheet .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-sheet h1,
+  .print-sheet h2,
+  .print-sheet h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  a[href]::after {
+    content: '' !important;
+  }
+}
